@@ -4,6 +4,7 @@
 [![npm](https://tabnas.github.io/status/badges/debug-npm.svg)](https://www.npmjs.com/package/@tabnas/debug)
 [![CI](https://github.com/tabnas/debug/actions/workflows/ci.yml/badge.svg)](https://github.com/tabnas/debug/actions/workflows/ci.yml)
 [![go](https://tabnas.github.io/status/badges/debug-go.svg)](https://pkg.go.dev/github.com/tabnas/debug/go)
+[![crates.io](https://tabnas.github.io/status/badges/debug-crate.svg)](https://crates.io/crates/tabnas-debug)
 [![tabnas standard](https://tabnas.github.io/status/badges/debug-standard.svg)](https://tabnas.github.io/status/)
 <!-- /tabnas-badges -->
 
