@@ -30,10 +30,8 @@ below name both, so add both:
 cargo add tabnas-debug tabnas-parser
 ```
 
-This repository's own `Cargo.toml` is not the published one: it takes the
-engine by path from a sibling checkout, so a build here needs
-`https://github.com/tabnas/parser` cloned beside it. The release workflow
-swaps that path for a crates.io version when it publishes the crate.
+This repository's own `Cargo.toml` takes the engine from crates.io the
+same way, so a clone of this repository builds on its own.
 
 ## Use
 
@@ -82,8 +80,8 @@ parser.options.debug.output = Some(std::sync::Arc::new(|line: &str| {
 
 ## Build and test
 
-The engine is a path dependency on the sibling checkout, so there is
-nothing to fetch and nothing to build first:
+The engine comes from crates.io, at the version `Cargo.lock` records, and
+cargo fetches it on the first build:
 
 ```bash
 cargo build --all-targets
@@ -92,8 +90,6 @@ cargo clippy --all-targets --all-features -- -D warnings
 ```
 
 Or, from the repository root, `make test-rs` runs the tests and Clippy.
-There is only one resolution here, always the sibling engine, unlike
-the Go module's pinned/workspace pair.
 
 The suite runs the shared `../test/spec/*.tsv` conformance fixtures (the
 same files the TypeScript and Go suites run) over the same named

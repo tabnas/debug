@@ -16,13 +16,10 @@ name = "tabnas_debug"
 path = "src/lib.rs"
 
 [dependencies]
-# The engine is consumed as a SIBLING CHECKOUT, the standard tabnas
-# development model: clone https://github.com/tabnas/parser next to this
-# repo. The engine is on crates.io as tabnas-parser, but this committed
-# manifest stays path-only (crates-release.yml rewrites the path into a
-# crates.io requirement when it publishes), so there is no registry
-# version to fall back on.
-tabnas = { package = "tabnas-parser", path = "../../parser/rs" }
+# The engine, as published on crates.io. Every dependency names a
+# published version, never a path to a checkout beside this one: the
+# crate is built and tested against what a consumer gets.
+tabnas = { package = "tabnas-parser", version = "0.12.22" }
 indexmap = { version = "2.2", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }

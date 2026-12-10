@@ -43,15 +43,11 @@ The **second column's header name selects what the runner reports**:
   field order is irrelevant.
 
   `tag` is a different case, and a temporary one. Both engines now default
-  an unset tag to `-` (the engine exports `tabnas.DefaultTag`), so the two
-  runtimes agree — but only against the sibling engine checkout. Under
-  `GOWORK=off`, as `make test` runs it, the Go suite resolves
-  `github.com/tabnas/parser/go` from `go/go.mod` (v0.6.1, pre-alignment)
-  and that engine still leaves the tag empty. CI resolves the other way
-  (workspace on, sibling `main`) and gets `-`. A shared fixture has to
-  pass under both, so `tag` stays out. Add it once `go/go.mod` moves past
-  the alignment; see `../docs/reference.md` §"Engine-version note: the
-  unset instance `tag`".
+  an unset tag to `-` (the engine exports `tabnas.DefaultTag`), and the
+  engine release `go/go.mod` requires carries it, so the two runtimes
+  agree under `GOWORK=off`, as `make test` and CI resolve it. `tag` has
+  not joined the fixture yet; see `../docs/reference.md` §"Engine-version
+  note: the unset instance `tag`".
 
   A row's expected value is written by the CANONICAL TypeScript side; see
   the note in `../AGENTS.md` on regenerating it.

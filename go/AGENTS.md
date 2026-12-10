@@ -25,25 +25,26 @@ GOWORK=off go build ./... && GOWORK=off go vet ./... && GOWORK=off go test ./...
 module has no `replace` pointing at `vendor/`, so fetching changes
 nothing here. See [../AGENTS.md](../AGENTS.md).)
 
-### A local green is not a CI green
+### Local runs and CI resolve the same engine
 
 **`go.mod` carries no `replace`, so the `GOWORK=off` commands above
 resolve the engine at its pinned published version from the module
-proxy** — not the `vendor/` copy `fetch-parser.sh` downloads, and not the
-sibling checkout CI builds. Anything added to the engine on `main` but
-not yet released is invisible here and enforced there.
+proxy** — not the `vendor/` copy `fetch-parser.sh` downloads. CI
+resolves the same release: `ci.yml` passes the shared workflow no
+`deps`, so it clones no sibling and writes no `go.work` (admin ADR-34).
+An engine change on `main` reaches this module by its release, and
+`go.mod` then moves to that release.
 
-(Where `admin/scripts/link.sh` has written the repo-set `../../go.work`,
+Until 10 December 2026 CI built against a sibling checkout of engine
+`main` while `GOWORK=off` resolved the release, and that gap cost one red
+build: a test bound a fixed literal to `#AA`, which an unreleased engine
+change rejects (matcher tokens cannot be rebound). It passed locally and
+panicked in CI.
+
+To try this module against an unreleased engine, for local work only:
+where `admin/scripts/link.sh` has written the repo-set `../../go.work`,
 which lists `./debug/go`, dropping `GOWORK=off` resolves the sibling
-`../../parser/go` instead. That is a useful second opinion, but the
-Makefile deliberately uses `GOWORK=off`, so a green `make test` alone
-does not exercise sibling `main`.)
-
-That gap has already cost one red build: a test bound a fixed literal to
-`#AA`, which an unreleased engine change rejects (matcher tokens cannot be
-rebound). It passed locally and panicked in CI.
-
-Before pushing a Go change, re-run against the engine CI actually uses:
+`../../parser/go`, and a temporary `replace` does the same:
 
 ```bash
 go mod edit -replace github.com/tabnas/parser/go=/path/to/parser/go
@@ -51,12 +52,13 @@ go test ./...
 go mod edit -dropreplace github.com/tabnas/parser/go    # do not commit the replace
 ```
 
-The TypeScript side has the same gap: `ts/package.json` asks for
-`"@tabnas/parser": "*"`, so `npm install` gives `npm test` the
-published engine. Only where `admin/scripts/link.sh` has replaced
-`ts/node_modules/@tabnas/parser` with a symlink to the sibling
-`../../parser/ts` does `npm test` run against sibling `main`, and an
-`npm ci` or a wiped `node_modules` puts the registry copy back.
+A green run there says nothing of the release. The TypeScript side is
+the same: `ts/package.json` asks for `"@tabnas/parser": "*"`, so
+`npm install` gives `npm test` the published engine. Only where
+`admin/scripts/link.sh` has replaced `ts/node_modules/@tabnas/parser`
+with a symlink to the sibling `../../parser/ts` does `npm test` run
+against sibling `main`, and an `npm ci` or a wiped `node_modules` puts
+the registry copy back.
 
 ## API notes
 
