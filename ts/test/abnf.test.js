@@ -4,11 +4,11 @@
 /*  abnf.test.js
  *  Round-trip test for the debug plugin's `abnf()` emitter.
  *
- *  HARD INDEPENDENCE CONSTRAINT: @tabnas/abnf must NOT be a dependency of
- *  @tabnas/debug. The emitter (src/debug.ts) reads ONLY the live engine
- *  and never imports abnf. abnf is used HERE, in the test only, and is
- *  loaded by SIBLING PATH (never via package.json) so it stays out of
- *  the dependency graph.
+ *  HARD INDEPENDENCE CONSTRAINT: @tabnas/abnf must NOT be a runtime
+ *  dependency of @tabnas/debug. The emitter (src/debug.ts) reads ONLY the
+ *  live engine and never imports abnf. abnf is used HERE, in the test
+ *  only: it is a devDependency, installed from npm at its published
+ *  release, so it stays out of what a consumer of @tabnas/debug installs.
  *
  *  Round-trip criterion: for a sample ABNF A0,
  *    G1 = abnfConvert(A0) installed on a Tabnas instance;
@@ -26,14 +26,9 @@ const path = require('node:path')
 const { Tabnas } = require('@tabnas/parser')
 const { Debug } = require('..')
 
-// abnf, loaded by sibling PATH only — NOT a package dependency. The debug
-// repo sits beside the abnf repo (`@tabnas/abnf`, in the `abnf` directory)
-// in the tabnas multi-repo layout; resolve its built dist relative to this
-// test file so the path stays correct regardless of where the repos are
-// checked out.
-const { abnfConvert } = require(
-  require('path').resolve(__dirname, '..', '..', '..', 'abnf', 'ts', 'dist', 'abnf.js'),
-)
+// abnf, as published: a devDependency of this package, never a runtime
+// dependency or peer, so only this test loads it.
+const { abnfConvert } = require('@tabnas/abnf')
 
 // Recognise `input` with a compiled grammar `spec`. Returns a normalised
 // result: { ok, rule } where `ok` reflects parse success and `rule` is

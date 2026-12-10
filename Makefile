@@ -1,20 +1,16 @@
 # Build, test and publish the TypeScript (ts/), Go (go/) and Rust (rs/)
 # implementations. ts/ is canonical; go/ and rs/ track it.
 #
-# TypeScript installs the published engine from npm; admin/scripts/link.sh
-# can replace it with a node_modules symlink to the sibling ../parser/ts.
-# Rust takes the engine as a path dependency on the sibling checkout
-# (../parser/rs), so it always tests against sibling main.
+# Every port builds against the published engine release (npm, the Go
+# proxy, crates.io), at the version the manifests and lockfiles name, as
+# CI does. admin/scripts/link.sh can point TypeScript and Go at local
+# checkouts for local work (node_modules symlinks + a go.work one level
+# up); never commit that wiring.
 #
 # Go uses GOWORK=off deliberately: go/go.mod carries no `replace`, so this
-# pins the engine to the PUBLISHED version in go.mod. Without it, where
+# pins the engine to the PUBLISHED version in go.mod, even where
 # admin/scripts/link.sh has written the repo-set ../go.work (which lists
-# ./debug/go), Go resolves the sibling ../parser/go instead.
-#
-# Note that CI resolves the other way: polyglot-ci.yml clones the siblings
-# and generates a go.work over every module without a ../vendor/ replace
-# (this one included), then runs a plain `go test` -- so CI builds against
-# parser MAIN. Both resolutions must pass; run each before pushing.
+# ./debug/go) for local work.
 
 .PHONY: all build test clean build-ts build-go build-rs test-ts test-go test-rs \
         clean-ts clean-go clean-rs publish-ts publish-go tags-go reset \

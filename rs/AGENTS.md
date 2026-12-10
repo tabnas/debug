@@ -37,11 +37,10 @@ because `describe`, `model` and `abnf` are each a public module AND a
 re-exported function, so a bare ``[`describe`]`` is ambiguous and
 rustdoc drops it; write ``[`describe()`]`` for the function.
 
-The engine crate `tabnas` is a **path dependency on the sibling
-checkout** (`../../parser/rs`). The engine is on crates.io as
-`tabnas-parser`, but the committed manifest stays path-only, so there is
-no version to fall back on and no second resolution to keep green. Clone
-`https://github.com/tabnas/parser` next to this repo.
+The engine crate `tabnas` comes from **crates.io**, as the published
+`tabnas-parser`, at the version `Cargo.lock` records. No checkout beside
+this repository is read, and `../ci/rust/run.sh` runs every cargo
+command `--locked`.
 
 ## The five things worth knowing before editing
 
@@ -62,10 +61,12 @@ no version to fall back on and no second resolution to keep green. Clone
    against the engine rather than compiled from ABNF source.
 
    The round-trip itself is proved once, in `ts/test/abnf.test.js`, which
-   loads `@tabnas/abnf` by sibling PATH so it stays out of the dependency
-   graph. Neither port repeats it, and neither should: a dev-dependency
-   on an ABNF compiler would put the independence claim in doubt even
-   though nothing ships it. What the ports do instead is assert the
+   loads the published `@tabnas/abnf`: a devDependency of the TypeScript
+   package, which `src/debug.ts` never imports and a consumer never
+   installs. Neither port repeats it, and neither should: one test of the
+   canonical emitter proves the round-trip for all three, and neither
+   port takes an ABNF compiler even as a dev-dependency. What the ports
+   do instead is assert the
    emitted TEXT for the same shapes, in `tests/abnf_test.rs` here and the
    `TestAbnf*` set in `../go`. Keep the three sets in step, and treat a
    shape that only one of them holds as a gap rather than a choice.

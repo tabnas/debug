@@ -9,14 +9,17 @@ tracks it. See [../AGENTS.md](../AGENTS.md) for the parity rules.
   all originate here.
 - Tests (Node's built-in runner): `test/debug.test.js` (describe, trace,
   print, model), `test/abnf.test.js` (the `abnf()` round-trip through
-  `@tabnas/abnf`, loaded by sibling PATH — never a dependency),
+  the published `@tabnas/abnf`, a devDependency — never a runtime
+  dependency),
   `test/parity.test.js` (the shared `../test/spec/*.tsv` fixtures) and
   `test/doc-examples.test.js` (executes doc snippets containing `// =>`).
 - The engine dependency `@tabnas/parser` is a `"*"` devDependency, so
-  `npm install` installs the published engine. To test against sibling
-  `main`, build `../../parser/ts` and run `admin/scripts/link.sh`, which
-  replaces `node_modules/@tabnas/parser` with a **symlink to the sibling**;
-  a later `npm install` or `npm ci` puts the registry copy back.
+  `npm install` installs the published engine, which is what the suite
+  and CI test. For local work against an unreleased engine, build
+  `../../parser/ts` and run `admin/scripts/link.sh`, which replaces
+  `node_modules/@tabnas/parser` with a **symlink to the sibling**; never
+  commit that wiring, and a later `npm install` or `npm ci` puts the
+  registry copy back.
   `../scripts/fetch-parser.sh` is legacy and is not a prerequisite.
 
 ```bash

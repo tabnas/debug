@@ -443,7 +443,7 @@ func section(out, start, end string) string {
 // productions (`_gen…_opt…`, `_gen…_group`, `…$step1`). The debug ABNF
 // emitter must fold these back into `NR [ PL add ]` rather than print the
 // `_gen…` rules. (debug does not depend on @tabnas/abnf, so the shape is
-// reconstructed here — mirrors the sibling-path round-trip test in
+// reconstructed here — mirrors the round-trip test in
 // ../ts/test/abnf.test.js.)
 func buildAbnfOptGrammar(t *testing.T) *tabnas.Tabnas {
 	t.Helper()
@@ -787,7 +787,7 @@ var emptyOption = regexp.MustCompile(`\[\s*\]`)
 // replaced, so this shape rendered as a CONSUMING alternative. The grammar
 // `top = [ X "@" ] Y` came back as `top = [ X T / Y ] Y`: the optional could
 // swallow the follow, leaving nothing for the trailing Y, and input "b"
-// stopped parsing. Caught by the sibling-path round-trip in
+// stopped parsing. Caught by the round-trip in
 // ../ts/test/abnf.test.js; this is the Go-side unit pin, since the round-trip
 // suite cannot run here (debug does not depend on @tabnas/abnf).
 func TestAbnfFollowGuardedEpsilonIsNotAnAlternative(t *testing.T) {
